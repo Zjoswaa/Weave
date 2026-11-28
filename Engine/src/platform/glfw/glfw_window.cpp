@@ -13,6 +13,7 @@
 #include "weave/core/key_codes.h"
 #include "weave/core/log.h"
 #include "weave/platform/glfw/glfw_window.h"
+#include "weave/renderer/renderer.h"
 
 #define GLFW_INCLUDE_NONE
 #include "GLFW/glfw3.h"
@@ -185,9 +186,16 @@ namespace Weave::GLFW {
             mouse_button_lookup_table_initialized = true;
         }
 
-        // TODO: Add rendering API selection (OpenGL, Vulkan, etc.) and set the appropriate window hints based on the selected API.
-        // For example, if using Vulkan, you would set the GLFW_CLIENT_API hint to GLFW_NO_API:
-        // glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+        switch (Renderer::get_renderer_api()) {
+            case RendererAPI::None:
+                break;
+            case RendererAPI::OpenGL:
+                break;
+            // case RendererAPI::Vulkan:
+            //     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+            default:
+                break;
+        }
 
         // glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
         glfwWindowHint(GLFW_DECORATED, this->spec.decorated ? GLFW_TRUE : GLFW_FALSE);

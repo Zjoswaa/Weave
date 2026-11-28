@@ -1,5 +1,6 @@
 #ifndef WEAVE_OPENGL_VERTEX_BUFFER_H
 #define WEAVE_OPENGL_VERTEX_BUFFER_H
+#ifdef WEAVE_HAS_OPENGL
 
 #include "weave/PCH.h"
 #include "weave/renderer/vertex_buffer.h"
@@ -27,4 +28,5 @@ namespace Weave::OpenGL {
     };
 }
 
-#endif
+#endif // WEAVE_HAS_OPENGL
+#endif // WEAVE_OPENGL_VERTEX_BUFFER_H

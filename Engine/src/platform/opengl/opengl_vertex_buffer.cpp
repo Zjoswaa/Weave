@@ -1,3 +1,5 @@
+#ifdef WEAVE_HAS_OPENGL
+
 #include "weave/platform/opengl/opengl_vertex_buffer.h"
 
 #include "glad/glad.h"
@@ -21,3 +23,5 @@ namespace Weave::OpenGL {
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 }
+
+#endif // WEAVE_HAS_OPENGL

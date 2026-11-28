@@ -1,3 +1,5 @@
+#ifdef WEAVE_HAS_OPENGL
+
 #include "weave/PCH.h"
 #include "weave/core/application.h"
 #include "weave/platform/opengl/opengl_imgui_layer.h"
@@ -68,3 +70,5 @@ namespace Weave::OpenGL {
         }
     }
 }
+
+#endif // WEAVE_HAS_OPENGL

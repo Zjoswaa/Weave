@@ -1,3 +1,5 @@
+#ifdef WEAVE_HAS_OPENGL
+
 #include "weave/core/log.h"
 #include "weave/platform/opengl/opengl_vertex_array.h"
 #include "weave/renderer/buffer_element.h"
@@ -36,7 +38,7 @@ namespace Weave::OpenGL {
 
         for (const Weave::BufferElement& element : layout) {
             glEnableVertexAttribArray(index);
-            glVertexAttribPointer(index, static_cast<GLint>(element.get_component_count()), element.get_opengl_type(), element.normalized ? GL_TRUE : GL_FALSE, static_cast<GLsizei>(layout.get_stride()), (const void*)element.offset);
+            glVertexAttribPointer(index, static_cast<GLint>(element.get_component_count()), element.get_opengl_type(), element.normalized ? GL_TRUE : GL_FALSE, static_cast<GLsizei>(layout.get_stride()), reinterpret_cast<const void*>(element.offset));
             index++;
         }
 
@@ -50,3 +52,5 @@ namespace Weave::OpenGL {
         this->index_buffer = index_buffer;
     }
 }
+
+#endif // WEAVE_HAS_OPENGL

@@ -1,5 +1,6 @@
 #ifndef WEAVE_OPENGL_SHADER_H
 #define WEAVE_OPENGL_SHADER_H
+#ifdef WEAVE_HAS_OPENGL
 
 #include "weave/PCH.h"
 #include "weave/renderer/shader.h"
@@ -18,4 +19,5 @@ namespace Weave::OpenGL {
     };
 }
 
-#endif
+#endif // WEAVE_HAS_OPENGL
+#endif //WEAVE_OPENGL_SHADER_H

@@ -1,3 +1,5 @@
+#ifdef WEAVE_HAS_OPENGL
+
 #include "weave/platform/opengl/opengl_index_buffer.h"
 
 #include "glad/glad.h"
@@ -23,3 +25,5 @@ namespace Weave::OpenGL {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
     }
 }
+
+#endif // WEAVE_HAS_OPENGL

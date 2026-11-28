@@ -1,5 +1,6 @@
 #ifndef WEAVE_OPENGL_IMGUI_LAYER_H
 #define WEAVE_OPENGL_IMGUI_LAYER_H
+#ifdef WEAVE_HAS_OPENGL
 
 #include "weave/imgui/imgui_layer.h"
 
@@ -20,4 +21,5 @@ namespace Weave::OpenGL {
     };
 }
 
-#endif
+#endif // WEAVE_HAS_OPENGL
+#endif // WEAVE_OPENGL_IMGUI_LAYER_H

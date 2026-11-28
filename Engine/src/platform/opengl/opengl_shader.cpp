@@ -1,3 +1,5 @@
+#ifdef WEAVE_HAS_OPENGL
+
 #include "weave/PCH.h"
 #include "weave/core/log.h"
 #include "weave/platform/opengl/opengl_shader.h"
@@ -142,3 +144,5 @@ namespace Weave::OpenGL {
 		glUseProgram(0);
 	}
 }
+
+#endif // WEAVE_HAS_OPENGL
