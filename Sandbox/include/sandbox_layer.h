@@ -3,6 +3,7 @@
 
 #include "weave/core/layer.h"
 #include "weave/renderer/index_buffer.h"
+#include "weave/renderer/vertex_array.h"
 #include "weave/renderer/vertex_buffer.h"
 
 class SandboxLayer : public Weave::Layer {
@@ -17,9 +18,9 @@ public:
     void on_imgui_render() override;
 
 private:
-    unsigned int VAO = 0;
-    std::unique_ptr<Weave::VertexBuffer> vertex_buffer;
-    std::unique_ptr<Weave::IndexBuffer> index_buffer;
+    std::shared_ptr<Weave::VertexArray> vertex_array;
+    std::shared_ptr<Weave::VertexBuffer> vertex_buffer;
+    std::shared_ptr<Weave::IndexBuffer> index_buffer;
     unsigned int shader_program = 0;
 };
 

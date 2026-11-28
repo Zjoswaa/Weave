@@ -2,6 +2,7 @@
 #include "weave/core/log.h"
 #include "weave/core/version.h"
 #include "weave/renderer/buffer_layout.h"
+#include "weave/renderer/vertex_array.h"
 #include "weave/renderer/vertex_buffer.h"
 
 #include <glad/glad.h>
@@ -10,8 +11,7 @@
 SandboxLayer::SandboxLayer() : Weave::Layer("SandboxLayer") { }
 
 void SandboxLayer::on_attach() {
-    glGenVertexArrays(1, &VAO);
-    glBindVertexArray(VAO);
+    this->vertex_array.reset(Weave::VertexArray::create());
 
     float vertices[7 * 3] = {
         -0.5f, -0.5f, 0.0f, 0.8f, 0.2f, 0.2f, 1.f,
@@ -29,18 +29,14 @@ void SandboxLayer::on_attach() {
         this->vertex_buffer->set_layout(layout);
     }
 
-    uint32_t index = 0;
-    const Weave::BufferLayout& layout = this->vertex_buffer->get_layout();
-    for (const Weave::BufferElement& element : layout) {
-        glEnableVertexAttribArray(index);
-        glVertexAttribPointer(index, static_cast<GLint>(element.get_component_count()), element.get_opengl_type(), element.normalized ? GL_TRUE : GL_FALSE, static_cast<GLsizei>(layout.get_stride()), (const void*)element.offset);
-        index++;
-    }
+    this->vertex_array->add_vertex_buffer(this->vertex_buffer);
 
     uint32_t indices[3] {
         0, 1, 2
     };
     this->index_buffer.reset(Weave::IndexBuffer::create(indices, 3));
+
+    this->vertex_array->set_index_buffer(this->index_buffer);
 
     const char* vertex_shader_source = R"(
             #version 330 core
@@ -80,13 +76,12 @@ void SandboxLayer::on_attach() {
 }
 
 void SandboxLayer::on_detach() {
-    glDeleteVertexArrays(1, &VAO);
     glDeleteProgram(shader_program);
 }
 
 void SandboxLayer::on_update() {
     glUseProgram(shader_program);
-    glBindVertexArray(VAO);
+    this->vertex_array->bind();
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(this->index_buffer->get_count()), GL_UNSIGNED_INT, nullptr);
 }
 

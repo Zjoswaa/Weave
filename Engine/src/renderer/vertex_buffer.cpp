@@ -1,10 +1,10 @@
 #include "weave/core/log.h"
+#include "weave/platform/opengl/opengl_vertex_buffer.h"
 #include "weave/renderer/renderer.h"
 #include "weave/renderer/vertex_buffer.h"
-#include "weave/platform/opengl/opengl_vertex_buffer.h"
 
 namespace Weave {
-    VertexBuffer *VertexBuffer::create(float *vertices, uint32_t size) {
+    VertexBuffer* VertexBuffer::create(float *vertices, uint32_t size) {
         switch (Renderer::get_renderer_api()) {
 #ifdef WEAVE_HAS_OPENGL
             case RendererAPI::OpenGL:
