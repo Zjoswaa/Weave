@@ -29,7 +29,7 @@ namespace Weave::OpenGL {
         uint32_t index = 0;
         const Weave::BufferLayout& layout = vertex_buffer->get_layout();
 
-        if (layout.get_elements().size() == 0) {
+        if (layout.get_elements().empty()) {
             WEAVE_LOG_CORE_CRITICAL("Vertex buffer has no layout");
             return;
         }

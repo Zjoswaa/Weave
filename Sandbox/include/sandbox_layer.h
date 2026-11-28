@@ -3,6 +3,7 @@
 
 #include "weave/core/layer.h"
 #include "weave/renderer/index_buffer.h"
+#include "weave/renderer/shader.h"
 #include "weave/renderer/vertex_array.h"
 #include "weave/renderer/vertex_buffer.h"
 
@@ -21,7 +22,7 @@ private:
     std::shared_ptr<Weave::VertexArray> vertex_array;
     std::shared_ptr<Weave::VertexBuffer> vertex_buffer;
     std::shared_ptr<Weave::IndexBuffer> index_buffer;
-    unsigned int shader_program = 0;
+    std::shared_ptr<Weave::Shader> shader;
 };
 
 #endif

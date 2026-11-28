@@ -2,6 +2,7 @@
 #include "weave/core/log.h"
 #include "weave/core/version.h"
 #include "weave/renderer/buffer_layout.h"
+#include "weave/renderer/shader.h"
 #include "weave/renderer/vertex_array.h"
 #include "weave/renderer/vertex_buffer.h"
 
@@ -38,49 +39,15 @@ void SandboxLayer::on_attach() {
 
     this->vertex_array->set_index_buffer(this->index_buffer);
 
-    const char* vertex_shader_source = R"(
-            #version 330 core
-            layout (location = 0) in vec3 aPos;
-            layout (location = 1) in vec4 aColor;
-            out vec4 vertexColor;
-            void main() {
-                gl_Position = vec4(aPos, 1.0);
-                vertexColor = aColor;
-            }
-        )";
-    unsigned int vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex_shader, 1, &vertex_shader_source, NULL);
-    glCompileShader(vertex_shader);
-
-    const char* fragment_shader_source = R"(
-            #version 330 core
-            out vec4 FragColor;
-            in vec4 vertexColor;
-            void main() {
-                FragColor = vertexColor;
-            }
-        )";
-    unsigned int fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment_shader, 1, &fragment_shader_source, NULL);
-    glCompileShader(fragment_shader);
-
-    shader_program = glCreateProgram();
-    glAttachShader(shader_program, vertex_shader);
-    glAttachShader(shader_program, fragment_shader);
-    glLinkProgram(shader_program);
-
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
+    this->shader.reset(Weave::Shader::create((std::filesystem::path(ASSETS_DIR) / "shaders" / "vertex_shader.glsl"), (std::filesystem::path(ASSETS_DIR) / "shaders" / "fragment_shader.glsl")));
 
     // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
-void SandboxLayer::on_detach() {
-    glDeleteProgram(shader_program);
-}
+void SandboxLayer::on_detach() { }
 
 void SandboxLayer::on_update() {
-    glUseProgram(shader_program);
+    this->shader->bind();
     this->vertex_array->bind();
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(this->index_buffer->get_count()), GL_UNSIGNED_INT, nullptr);
 }
