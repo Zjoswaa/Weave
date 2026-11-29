@@ -63,9 +63,6 @@ namespace Weave {
         this->running = true;
 
         while(this->running) {
-            glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-            glClear(GL_COLOR_BUFFER_BIT);
-
             this->window->process_events();
 
             for (Layer* layer : this->layer_stack) {

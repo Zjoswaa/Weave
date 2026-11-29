@@ -9,11 +9,14 @@
 
 #include "weave/core/application.h"
 #include "weave/core/key_codes.h"
+#include "weave/core/layer.h"
 #include "weave/core/log.h"
 #include "weave/core/version.h"
 #include "weave/core/window.h"
 
 #include "weave/core/events/event.h"
+#include "weave/core/events/controller_connect_event.h"
+#include "weave/core/events/controller_disconnect_event.h"
 #include "weave/core/events/framebuffer_resize_event.h"
 #include "weave/core/events/key_press_event.h"
 #include "weave/core/events/key_release_event.h"
@@ -23,5 +26,7 @@
 #include "weave/core/events/mouse_scroll_event.h"
 #include "weave/core/events/window_close_event.h"
 #include "weave/core/events/window_resize_event.h"
+
+#include "weave/renderer/renderer.h"
 
 #endif

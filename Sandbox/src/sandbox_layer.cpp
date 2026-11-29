@@ -12,6 +12,8 @@
 #include <glad/glad.h>
 #include <imgui.h>
 
+#include "imgui_internal.h"
+#include "weave/core/events/key_press_event.h"
 #include "weave/core/events/mouse_scroll_event.h"
 
 SandboxLayer::SandboxLayer() : Weave::Layer("SandboxLayer") { }
@@ -20,9 +22,9 @@ void SandboxLayer::on_attach() {
     this->vertex_array.reset(Weave::VertexArray::create());
 
     float vertices[7 * 3] = {
-        -0.5f, -0.5f, 0.0f, 0.8f, 0.2f, 0.2f, 1.f,
-         0.5f, -0.5f, 0.0f, 0.2f, 0.8f, 0.2f, 1.f,
-         0.0f,  0.5f, 0.0f, 0.2f, 0.2f, 0.8f, 1.f
+        -0.5f, -0.5f, -1.0f, 0.8f, 0.2f, 0.2f, 1.f,
+         0.5f, -0.5f, -1.0f, 0.2f, 0.8f, 0.2f, 1.f,
+         0.0f,  0.5f, -1.0f, 0.2f, 0.2f, 0.8f, 1.f
     };
     this->vertex_buffer.reset(Weave::VertexBuffer::create(vertices, sizeof(vertices)));
 
@@ -52,11 +54,13 @@ void SandboxLayer::on_attach() {
 void SandboxLayer::on_detach() { }
 
 void SandboxLayer::on_update() {
-    this->camera.set_position(this->camera_position);
+    Weave::Renderer::clear(this->clear_color);
 
-    this->shader->bind();
-    this->shader->set_mat4("uViewProjection", this->camera.get_view_projection_matrix());
-    Weave::Renderer::submit(this->vertex_array);
+    Weave::Renderer::begin_scene(this->camera);
+
+    Weave::Renderer::submit(this->vertex_array, this->shader);
+
+    Weave::Renderer::end_scene();
 }
 
 void SandboxLayer::on_event(Weave::Event& event) {
@@ -102,24 +106,118 @@ void SandboxLayer::on_imgui_render() {
     ImGui::Begin("Camera");
     static constexpr const char* projection_types[] = {"Perspective", "Orthographic"};
     int current_projection = static_cast<int>(this->camera.get_projection_type());
-
     if (ImGui::Combo("Projection", &current_projection, projection_types, IM_ARRAYSIZE(projection_types))) {
         this->camera.set_projection_type(static_cast<Weave::Camera::ProjectionType>(current_projection));
     }
 
-    ImGui::DragFloat3("Position", &this->camera_position.x, 0.001f);
+    glm::vec3 position = this->camera.get_position();
+    // if (ImGui::DragFloat3("Position", &position.x, 0.001f)) {
+    //     this->camera.set_position(position);
+    // }
+
+    glm::vec3 rotation = this->camera.get_rotation();
+    // if (ImGui::DragFloat3("Rotation", &rotation.x, 0.1f)) {
+    //     this->camera.set_rotation(rotation);
+    // }
+
+    // ===
+    if (ImGui::BeginTable("translate", 2, ImGuiTableFlags_None))
+    {
+        ImGui::TableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("Position").x + 16);
+        ImGui::TableSetupColumn("values", ImGuiTableColumnFlags_WidthStretch);
+
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Position");
+
+        ImGui::TableNextColumn();
+        ImGui::PushMultiItemsWidths(3, ImGui::GetContentRegionAvail().x);
+
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.8f, .1f, .15f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.9f, .2f, .2f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.8f, .1f, .15f, 1.f});
+        if (ImGui::DragFloat("##posx", &position.x, 0.001f, 0.0f, 0.0f, "%.3f")) {
+            this->camera.set_position(position);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::PopItemWidth();
+
+        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.2f, .7f, .2f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.3f, .8f, .3f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.2f, .7f, .2f, 1.f});
+        if (ImGui::DragFloat("##posy", &position.y, 0.001f, 0.0f, 0.0f, "%.3f")) {
+            this->camera.set_position(position);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::PopItemWidth();
+
+        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.1f, .25f, .8f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.2f, .35f, .9f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.1f, .25f, .8f, 1.f});
+        if (ImGui::DragFloat("##posz", &position.z, 0.001f, 0.0f, 0.0f, "%.3f")) {
+            this->camera.set_position(position);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::PopItemWidth();
+
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Rotation");
+
+        ImGui::TableNextColumn();
+        ImGui::PushMultiItemsWidths(3, ImGui::GetContentRegionAvail().x);
+
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.8f, .1f, .15f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.9f, .2f, .2f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.8f, .1f, .15f, 1.f});
+        if (ImGui::DragFloat("##rotx", &rotation.x, 0.1f, 0.0f, 0.0f, "%.1f")) {
+            this->camera.set_rotation(rotation);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::PopItemWidth();
+
+        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.2f, .7f, .2f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.3f, .8f, .3f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.2f, .7f, .2f, 1.f});
+        if (ImGui::DragFloat("##roty", &rotation.y, 0.1f, 0.0f, 0.0f, "%.1f")) {
+            this->camera.set_rotation(rotation);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::PopItemWidth();
+
+        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.1f, .25f, .8f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.2f, .35f, .9f, 1.f});
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.1f, .25f, .8f, 1.f});
+        if (ImGui::DragFloat("##rotz", &rotation.z, 0.1f, 0.0f, 0.0f, "%.1f")) {
+            this->camera.set_rotation(rotation);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::PopItemWidth();
+
+        ImGui::EndTable();
+    }
+    // ===
 
     if (this->camera.get_projection_type() == Weave::Camera::ProjectionType::Perspective) {
         float fov = this->camera.get_perspective_fov();
         if (ImGui::SliderFloat("FOV", &fov, 1.f, 120.f)) {
             this->camera.set_perspective_fov(fov);
         }
-    }
-    else {
+    } else {
         float size = this->camera.get_orthographic_size();
-        if (ImGui::DragFloat("Size", &size, 0.1f)) {
+        if (ImGui::SliderFloat("Size", &size, 1.f, 100.f)) {
             this->camera.set_orthographic_size(size);
         }
     }
+    ImGui::End();
+
+    ImGui::Begin("Settings");
+    ImGui::ColorPicker3("Clear color", (float*)&this->clear_color, ImGuiColorEditFlags_PickerHueWheel);
     ImGui::End();
 }

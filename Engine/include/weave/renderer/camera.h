@@ -3,6 +3,8 @@
 
 #include "glm/glm.hpp"
 
+#include <cstdint>
+
 namespace Weave {
     class Camera {
     public:
@@ -44,8 +46,8 @@ namespace Weave {
             this->recalculate_view();
         }
 
-        [[nodiscard]] float get_rotation() const { return this->rotation; }
-        void set_rotation(float rotation) {
+        [[nodiscard]] const glm::vec3& get_rotation() const { return this->rotation; }
+        void set_rotation(const glm::vec3& rotation) {
             this->rotation = rotation;
             this->recalculate_view();
         }
@@ -56,7 +58,7 @@ namespace Weave {
         [[nodiscard]] const glm::mat4& get_view_matrix() const {
             return this->view_matrix;
         }
-        [[nodiscard]] const glm::mat4 get_view_projection_matrix() const {
+        [[nodiscard]] glm::mat4 get_view_projection_matrix() const {
             return this->projection_matrix * this->view_matrix;
         }
 
@@ -72,7 +74,7 @@ namespace Weave {
         glm::mat4 view_matrix { 1.0f };
 
         glm::vec3 position { 0.0f, 0.0f, 0.0f };
-        float rotation = 0.0f;
+        glm::vec3 rotation { 0.f };
 
         struct PerspectiveData {
             float fov = 90.f;

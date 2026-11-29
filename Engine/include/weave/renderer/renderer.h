@@ -1,7 +1,9 @@
 #ifndef WEAVE_RENDERER_H
 #define WEAVE_RENDERER_H
 
+#include "weave/renderer/camera.h"
 #include "weave/renderer/renderer_api.h"
+#include "weave/renderer/shader.h"
 #include "weave/renderer/vertex_array.h"
 
 #include "glm/glm.hpp"
@@ -14,11 +16,20 @@ namespace Weave {
         static void init();
         static void shutdown();
 
+        static void begin_scene(const Camera& camera);
+        static void end_scene();
+
         static void clear(const glm::vec4& color);
-        static void submit(const std::shared_ptr<VertexArray> &vertex_array);
+        static void submit(const std::shared_ptr<VertexArray>& vertex_array, const std::shared_ptr<Shader>& shader);
 
     private:
         static RendererAPI* renderer_api;
+
+        struct SceneData {
+            glm::mat4 view_projection_matrix {1.f };
+        };
+
+        static SceneData* scene_data;
     };
 }
 
