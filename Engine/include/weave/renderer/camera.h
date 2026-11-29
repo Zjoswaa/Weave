@@ -78,15 +78,15 @@ namespace Weave {
 
         struct PerspectiveData {
             float fov = 90.f;
-            float near = 0.01f;
-            float far = 1000.f;
+            float near_clip = 0.01f;
+            float far_clip = 1000.f;
         };
         PerspectiveData perspective_data;
 
         struct OrthographicData {
             float size = 5.f;
-            float near = -1.f;
-            float far = 1.f;
+            float near_clip = -1.f;
+            float far_clip = 1.f;
         };
         OrthographicData orthographic_data;
     };

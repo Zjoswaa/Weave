@@ -26,28 +26,28 @@ namespace Weave {
 
     void Camera::set_perspective(float vertical_fov, float near_clip, float far_clip) {
         this->perspective_data.fov = vertical_fov;
-        this->perspective_data.near = near_clip;
-        this->perspective_data.far = far_clip;
+        this->perspective_data.near_clip = near_clip;
+        this->perspective_data.far_clip = far_clip;
         this->recalculate_projection();
     }
 
     void Camera::set_orthographic(float size, float near_clip, float far_clip) {
         this->orthographic_data.size = size;
-        this->orthographic_data.near = near_clip;
-        this->orthographic_data.far = far_clip;
+        this->orthographic_data.near_clip = near_clip;
+        this->orthographic_data.far_clip = far_clip;
         recalculate_projection();
     }
 
     void Camera::recalculate_projection() {
         if (this->projection_type == ProjectionType::Perspective) {
-            this->projection_matrix = glm::perspective(glm::radians(this->perspective_data.fov), this->aspect_ratio, this->perspective_data.near, this->perspective_data.far);
+            this->projection_matrix = glm::perspective(glm::radians(this->perspective_data.fov), this->aspect_ratio, this->perspective_data.near_clip, this->perspective_data.far_clip);
         } else {
             const float left = -this->orthographic_data.size * this->aspect_ratio * 0.5f;
             const float right = this->orthographic_data.size * this->aspect_ratio * 0.5f;
             const float bottom = -this->orthographic_data.size * 0.5f;
             const float top = this->orthographic_data.size * 0.5f;
 
-            this->projection_matrix = glm::ortho(left, right, bottom, top, this->orthographic_data.near, this->orthographic_data.far);
+            this->projection_matrix = glm::ortho(left, right, bottom, top, this->orthographic_data.near_clip, this->orthographic_data.far_clip);
         }
     }
 
