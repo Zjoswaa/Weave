@@ -1,20 +1,20 @@
 #include "weave/PCH.h"
 #include "weave/core/log.h"
 #include "weave/renderer/renderer.h"
+#include "weave/renderer/renderer_api.h"
 #include "weave/imgui/imgui_layer.h"
 #include "weave/platform/opengl/opengl_imgui_layer.h"
 
 #include "imgui.h"
 
-
 namespace Weave {
     ImGuiLayer* ImGuiLayer::create() {
         switch (Renderer::get_renderer_api()) {
 #ifdef WEAVE_HAS_OPENGL
-            case RendererAPI::OpenGL:
+            case RendererAPI::API::OpenGL:
                 return new Weave::OpenGL::ImGuiLayer();
 #endif
-            case RendererAPI::None:
+            case RendererAPI::API::None:
                 WEAVE_LOG_CORE_CRITICAL_TAG("Renderer", "RendererAPI::None selected when creating imgui layer");
                 return nullptr;
             default:

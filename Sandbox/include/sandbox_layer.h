@@ -2,6 +2,7 @@
 #define WEAVE_SANDBOX_LAYER_H
 
 #include "weave/core/layer.h"
+#include "weave/renderer/camera.h"
 #include "weave/renderer/index_buffer.h"
 #include "weave/renderer/shader.h"
 #include "weave/renderer/vertex_array.h"
@@ -23,6 +24,9 @@ private:
     std::shared_ptr<Weave::VertexBuffer> vertex_buffer;
     std::shared_ptr<Weave::IndexBuffer> index_buffer;
     std::shared_ptr<Weave::Shader> shader;
+
+    Weave::Camera camera;
+    glm::vec3 camera_position{0.0f, 0.0f, 1.0f};
 };
 
 #endif

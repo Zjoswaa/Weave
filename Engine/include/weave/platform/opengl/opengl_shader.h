@@ -5,6 +5,8 @@
 #include "weave/PCH.h"
 #include "weave/renderer/shader.h"
 
+#include "glm/glm.hpp"
+
 namespace Weave::OpenGL {
     class Shader : public Weave::Shader {
     public:
@@ -13,6 +15,8 @@ namespace Weave::OpenGL {
 
         void bind() const override;
         void unbind() const override;
+
+        void set_mat4(const std::string& name, const glm::mat4& value) override;
 
     private:
         uint32_t id;

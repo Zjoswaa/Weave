@@ -160,7 +160,6 @@ namespace Weave::GLFW {
 
     Window::Window(const WindowSpecification& spec) {
         this->window = nullptr;
-        this->graphics_context = nullptr;
         this->spec = spec;
         this->window_data = {};
     }
@@ -187,12 +186,14 @@ namespace Weave::GLFW {
         }
 
         switch (Renderer::get_renderer_api()) {
-            case RendererAPI::None:
+            case RendererAPI::API::None:
                 break;
-            case RendererAPI::OpenGL:
+            case RendererAPI::API::OpenGL:
+                glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
                 break;
-            // case RendererAPI::Vulkan:
+            // case RendererAPI::API::Vulkan:
             //     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+            //     break;
             default:
                 break;
         }
@@ -296,11 +297,6 @@ namespace Weave::GLFW {
 
         // WEAVE_LOG_DEBUG("{} {}", this->window_data.width, this->window_data.height);
         // WEAVE_LOG_DEBUG("{} {}", this->window_data.framebuffer_width, this->window_data.framebuffer_height);
-
-        this->graphics_context = GraphicsContext::create(*this);
-        if (!this->graphics_context->init()) {
-            throw std::runtime_error("Failed to initialize graphics context");
-        }
 
         if (glfwRawMouseMotionSupported()) {
             glfwSetInputMode(this->window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
@@ -473,8 +469,6 @@ namespace Weave::GLFW {
 
     void Window::shutdown() {
         WEAVE_LOG_CORE_INFO("Destroying window '{}'", this->spec.title);
-
-        this->graphics_context.reset();
 
         glfwDestroyWindow(this->window);
         this->window = nullptr;

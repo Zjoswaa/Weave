@@ -2,6 +2,7 @@
 #include "weave/core/events/framebuffer_resize_event.h"
 #include "weave/core/events/window_close_event.h"
 #include "weave/core/log.h"
+#include "weave/renderer/renderer.h"
 
 #include <glad/glad.h>
 
@@ -39,6 +40,8 @@ namespace Weave {
             this->window->center();
         }
 
+        Renderer::init();
+
         this->imgui_layer = ImGuiLayer::create();
         this->push_overlay(this->imgui_layer);
     }
@@ -50,6 +53,8 @@ namespace Weave {
             layer->on_detach();
             delete layer;
         }
+
+        Renderer::shutdown();
     }
 
     void Application::run() {

@@ -3,7 +3,6 @@
 #ifdef WEAVE_WINDOWING_BACKEND_GLFW
 
 #include "weave/core/window.h"
-#include "weave/renderer/graphics_context.h"
 
 #define GLFW_INCLUDE_NONE
 #include "GLFW/glfw3.h"
@@ -50,7 +49,6 @@ namespace Weave::GLFW {
 
     private:
         GLFWwindow* window;
-        std::unique_ptr<GraphicsContext> graphics_context;
         WindowSpecification spec;
 
         struct WindowData {
