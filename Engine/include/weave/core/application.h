@@ -12,8 +12,8 @@
 namespace Weave {
     struct ApplicationSpecification {
         std::string name = "Application";
-        uint32_t window_width = 1280;
-        uint32_t window_height = 720;
+        uint32_t window_width = 1600;
+        uint32_t window_height = 900;
         bool window_decorated = true;
         bool window_fullscreen = false;
         bool window_maximized = false;

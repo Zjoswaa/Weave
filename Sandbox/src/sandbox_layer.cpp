@@ -16,6 +16,44 @@
 #include "weave/core/events/key_press_event.h"
 #include "weave/core/events/mouse_scroll_event.h"
 
+static bool drag_vec3(const char* label, glm::vec3& value, float speed = 0.1f, float label_width = 80.f) {
+    static constexpr ImU32 axis_colors[3] = {
+        IM_COL32(204, 25, 38, 255),
+        IM_COL32(51, 178, 51, 255),
+        IM_COL32(25, 64, 204, 255)
+    };
+
+    bool changed = false;
+    ImGui::PushID(label);
+
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted(label);
+    ImGui::SameLine(label_width);
+
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float spacing = style.ItemInnerSpacing.x;
+    const float item_width = (ImGui::GetContentRegionAvail().x - spacing * 2.f) / 3.f;
+
+    for (int i = 0; i < 3; ++i) {
+        ImGui::PushID(i);
+        if (i > 0) ImGui::SameLine(0.f, spacing);
+
+        ImGui::SetNextItemWidth(item_width);
+        changed |= ImGui::DragFloat("##axis", &value[i], speed, 0.f, 0.f, "%.3f");
+
+        const ImVec2 min = ImGui::GetItemRectMin();
+        const ImVec2 max = ImGui::GetItemRectMax();
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            min, ImVec2(min.x + 3.f, max.y),
+            axis_colors[i], style.FrameRounding, ImDrawFlags_RoundCornersLeft);
+
+        ImGui::PopID();
+    }
+
+    ImGui::PopID();
+    return changed;
+}
+
 SandboxLayer::SandboxLayer() : Weave::Layer("SandboxLayer") { }
 
 void SandboxLayer::on_attach() {
@@ -111,98 +149,14 @@ void SandboxLayer::on_imgui_render() {
     }
 
     glm::vec3 position = this->camera.get_position();
-    // if (ImGui::DragFloat3("Position", &position.x, 0.001f)) {
-    //     this->camera.set_position(position);
-    // }
+    if (drag_vec3("Position", position, 0.01f)) {
+        this->camera.set_position(position);
+    }
 
     glm::vec3 rotation = this->camera.get_rotation();
-    // if (ImGui::DragFloat3("Rotation", &rotation.x, 0.1f)) {
-    //     this->camera.set_rotation(rotation);
-    // }
-
-    // ===
-    if (ImGui::BeginTable("translate", 2, ImGuiTableFlags_None))
-    {
-        ImGui::TableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("Position").x + 16);
-        ImGui::TableSetupColumn("values", ImGuiTableColumnFlags_WidthStretch);
-
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Position");
-
-        ImGui::TableNextColumn();
-        ImGui::PushMultiItemsWidths(3, ImGui::GetContentRegionAvail().x);
-
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.8f, .1f, .15f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.9f, .2f, .2f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.8f, .1f, .15f, 1.f});
-        if (ImGui::DragFloat("##posx", &position.x, 0.001f, 0.0f, 0.0f, "%.3f")) {
-            this->camera.set_position(position);
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::PopItemWidth();
-
-        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.2f, .7f, .2f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.3f, .8f, .3f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.2f, .7f, .2f, 1.f});
-        if (ImGui::DragFloat("##posy", &position.y, 0.001f, 0.0f, 0.0f, "%.3f")) {
-            this->camera.set_position(position);
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::PopItemWidth();
-
-        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.1f, .25f, .8f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.2f, .35f, .9f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.1f, .25f, .8f, 1.f});
-        if (ImGui::DragFloat("##posz", &position.z, 0.001f, 0.0f, 0.0f, "%.3f")) {
-            this->camera.set_position(position);
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::PopItemWidth();
-
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Rotation");
-
-        ImGui::TableNextColumn();
-        ImGui::PushMultiItemsWidths(3, ImGui::GetContentRegionAvail().x);
-
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.8f, .1f, .15f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.9f, .2f, .2f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.8f, .1f, .15f, 1.f});
-        if (ImGui::DragFloat("##rotx", &rotation.x, 0.1f, 0.0f, 0.0f, "%.1f")) {
-            this->camera.set_rotation(rotation);
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::PopItemWidth();
-
-        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.2f, .7f, .2f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.3f, .8f, .3f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.2f, .7f, .2f, 1.f});
-        if (ImGui::DragFloat("##roty", &rotation.y, 0.1f, 0.0f, 0.0f, "%.1f")) {
-            this->camera.set_rotation(rotation);
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::PopItemWidth();
-
-        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{.1f, .25f, .8f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{.2f, .35f, .9f, 1.f});
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{.1f, .25f, .8f, 1.f});
-        if (ImGui::DragFloat("##rotz", &rotation.z, 0.1f, 0.0f, 0.0f, "%.1f")) {
-            this->camera.set_rotation(rotation);
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::PopItemWidth();
-
-        ImGui::EndTable();
+    if (drag_vec3("Rotation", rotation, 0.1f)) {
+        this->camera.set_rotation(rotation);
     }
-    // ===
 
     if (this->camera.get_projection_type() == Weave::Camera::ProjectionType::Perspective) {
         float fov = this->camera.get_perspective_fov();

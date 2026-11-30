@@ -25,6 +25,8 @@ namespace Weave {
         window_spec.decorated = spec.window_decorated;
         window_spec.fullscreen = spec.window_fullscreen;
         window_spec.resizable = spec.window_resizable;
+        window_spec.width = spec.window_width;
+        window_spec.height = spec.window_height;
 
         this->window = Window::create(window_spec);
         this->window->set_event_callback([this](Weave::Event& event) {
