@@ -2,6 +2,7 @@
 #define WEAVE_SANDBOX_LAYER_H
 
 #include "weave/core/layer.h"
+#include "weave/core/timestep.h"
 #include "weave/renderer/camera.h"
 #include "weave/renderer/index_buffer.h"
 #include "weave/renderer/shader.h"
@@ -15,7 +16,7 @@ public:
 
     void on_attach() override;
     void on_detach() override;
-    void on_update() override;
+    void on_update(const Weave::Timestep& delta) override;
     void on_event(Weave::Event& event) override;
     void on_imgui_render() override;
 

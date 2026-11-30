@@ -10,6 +10,7 @@
 #include "weave/core/events/mouse_scroll_event.h"
 #include "weave/core/events/window_close_event.h"
 #include "weave/core/events/window_resize_event.h"
+#include "weave/core/input.h"
 #include "weave/core/key_codes.h"
 #include "weave/core/log.h"
 #include "weave/platform/glfw/glfw_window.h"
@@ -26,138 +27,6 @@
 #include "stb_image.h"
 
 namespace Weave::GLFW {
-    static std::array<Weave::KeyCode, GLFW_KEY_LAST + 1> key_lookup_table;
-    static bool key_lookup_table_initialized = false;
-
-    static std::array<Weave::MouseButton, GLFW_MOUSE_BUTTON_LAST + 1> mouse_button_lookup_table;
-    static bool mouse_button_lookup_table_initialized = false;
-
-    static void glfw_error_callback(int error, const char* description) {
-        WEAVE_LOG_CORE_ERROR_TAG("GLFW", "Error ({}): {}", error, description);
-    }
-
-    static void init_key_lookup_table() {
-        key_lookup_table.fill(Weave::KeyCode::Unknown);
-
-        key_lookup_table[GLFW_KEY_A] = Weave::KeyCode::A;
-        key_lookup_table[GLFW_KEY_B] = Weave::KeyCode::B;
-        key_lookup_table[GLFW_KEY_C] = Weave::KeyCode::C;
-        key_lookup_table[GLFW_KEY_D] = Weave::KeyCode::D;
-        key_lookup_table[GLFW_KEY_E] = Weave::KeyCode::E;
-        key_lookup_table[GLFW_KEY_F] = Weave::KeyCode::F;
-        key_lookup_table[GLFW_KEY_G] = Weave::KeyCode::G;
-        key_lookup_table[GLFW_KEY_H] = Weave::KeyCode::H;
-        key_lookup_table[GLFW_KEY_I] = Weave::KeyCode::I;
-        key_lookup_table[GLFW_KEY_J] = Weave::KeyCode::J;
-        key_lookup_table[GLFW_KEY_K] = Weave::KeyCode::K;
-        key_lookup_table[GLFW_KEY_L] = Weave::KeyCode::L;
-        key_lookup_table[GLFW_KEY_M] = Weave::KeyCode::M;
-        key_lookup_table[GLFW_KEY_N] = Weave::KeyCode::N;
-        key_lookup_table[GLFW_KEY_O] = Weave::KeyCode::O;
-        key_lookup_table[GLFW_KEY_P] = Weave::KeyCode::P;
-        key_lookup_table[GLFW_KEY_Q] = Weave::KeyCode::Q;
-        key_lookup_table[GLFW_KEY_R] = Weave::KeyCode::R;
-        key_lookup_table[GLFW_KEY_S] = Weave::KeyCode::S;
-        key_lookup_table[GLFW_KEY_T] = Weave::KeyCode::T;
-        key_lookup_table[GLFW_KEY_U] = Weave::KeyCode::U;
-        key_lookup_table[GLFW_KEY_V] = Weave::KeyCode::V;
-        key_lookup_table[GLFW_KEY_W] = Weave::KeyCode::W;
-        key_lookup_table[GLFW_KEY_X] = Weave::KeyCode::X;
-        key_lookup_table[GLFW_KEY_Y] = Weave::KeyCode::Y;
-        key_lookup_table[GLFW_KEY_Z] = Weave::KeyCode::Z;
-        key_lookup_table[GLFW_KEY_1] = Weave::KeyCode::D1;
-        key_lookup_table[GLFW_KEY_2] = Weave::KeyCode::D2;
-        key_lookup_table[GLFW_KEY_3] = Weave::KeyCode::D3;
-        key_lookup_table[GLFW_KEY_4] = Weave::KeyCode::D4;
-        key_lookup_table[GLFW_KEY_5] = Weave::KeyCode::D5;
-        key_lookup_table[GLFW_KEY_6] = Weave::KeyCode::D6;
-        key_lookup_table[GLFW_KEY_7] = Weave::KeyCode::D7;
-        key_lookup_table[GLFW_KEY_8] = Weave::KeyCode::D8;
-        key_lookup_table[GLFW_KEY_9] = Weave::KeyCode::D9;
-        key_lookup_table[GLFW_KEY_0] = Weave::KeyCode::D0;
-        key_lookup_table[GLFW_KEY_ENTER] = Weave::KeyCode::Return;
-        key_lookup_table[GLFW_KEY_ESCAPE] = Weave::KeyCode::Escape;
-        key_lookup_table[GLFW_KEY_BACKSPACE] = Weave::KeyCode::Backspace;
-        key_lookup_table[GLFW_KEY_TAB] = Weave::KeyCode::Tab;
-        key_lookup_table[GLFW_KEY_SPACE] = Weave::KeyCode::Space;
-        key_lookup_table[GLFW_KEY_MINUS] = Weave::KeyCode::Minus;
-        key_lookup_table[GLFW_KEY_EQUAL] = Weave::KeyCode::Equal;
-        key_lookup_table[GLFW_KEY_LEFT_BRACKET] = Weave::KeyCode::LeftBracket;
-        key_lookup_table[GLFW_KEY_RIGHT_BRACKET] = Weave::KeyCode::RightBracket;
-        key_lookup_table[GLFW_KEY_BACKSLASH] = Weave::KeyCode::Backslash;
-        key_lookup_table[GLFW_KEY_SEMICOLON] = Weave::KeyCode::Semicolon;
-        key_lookup_table[GLFW_KEY_APOSTROPHE] = Weave::KeyCode::Apostrophe;
-        key_lookup_table[GLFW_KEY_GRAVE_ACCENT] = Weave::KeyCode::Grave;
-        key_lookup_table[GLFW_KEY_COMMA] = Weave::KeyCode::Comma;
-        key_lookup_table[GLFW_KEY_PERIOD] = Weave::KeyCode::Period;
-        key_lookup_table[GLFW_KEY_SLASH] = Weave::KeyCode::Slash;
-        key_lookup_table[GLFW_KEY_CAPS_LOCK] = Weave::KeyCode::CapsLock;
-        key_lookup_table[GLFW_KEY_SCROLL_LOCK] = Weave::KeyCode::ScrollLock;
-        key_lookup_table[GLFW_KEY_NUM_LOCK] = Weave::KeyCode::NumLock;
-        key_lookup_table[GLFW_KEY_PRINT_SCREEN] = Weave::KeyCode::PrintScreen;
-        key_lookup_table[GLFW_KEY_PAUSE] = Weave::KeyCode::Pause;
-        key_lookup_table[GLFW_KEY_F1] = Weave::KeyCode::F1;
-        key_lookup_table[GLFW_KEY_F2] = Weave::KeyCode::F2;
-        key_lookup_table[GLFW_KEY_F3] = Weave::KeyCode::F3;
-        key_lookup_table[GLFW_KEY_F4] = Weave::KeyCode::F4;
-        key_lookup_table[GLFW_KEY_F5] = Weave::KeyCode::F5;
-        key_lookup_table[GLFW_KEY_F6] = Weave::KeyCode::F6;
-        key_lookup_table[GLFW_KEY_F7] = Weave::KeyCode::F7;
-        key_lookup_table[GLFW_KEY_F8] = Weave::KeyCode::F8;
-        key_lookup_table[GLFW_KEY_F9] = Weave::KeyCode::F9;
-        key_lookup_table[GLFW_KEY_F10] = Weave::KeyCode::F10;
-        key_lookup_table[GLFW_KEY_F11] = Weave::KeyCode::F11;
-        key_lookup_table[GLFW_KEY_F12] = Weave::KeyCode::F12;
-        key_lookup_table[GLFW_KEY_PAGE_UP] = Weave::KeyCode::PageUp;
-        key_lookup_table[GLFW_KEY_PAGE_DOWN] = Weave::KeyCode::PageDown;
-        key_lookup_table[GLFW_KEY_INSERT] = Weave::KeyCode::Insert;
-        key_lookup_table[GLFW_KEY_HOME] = Weave::KeyCode::Home;
-        key_lookup_table[GLFW_KEY_DELETE] = Weave::KeyCode::Delete;
-        key_lookup_table[GLFW_KEY_END] = Weave::KeyCode::End;
-        key_lookup_table[GLFW_KEY_LEFT] = Weave::KeyCode::Left;
-        key_lookup_table[GLFW_KEY_RIGHT] = Weave::KeyCode::Right;
-        key_lookup_table[GLFW_KEY_UP] = Weave::KeyCode::Up;
-        key_lookup_table[GLFW_KEY_DOWN] = Weave::KeyCode::Down;
-        key_lookup_table[GLFW_KEY_KP_DIVIDE] = Weave::KeyCode::KeyPadDivide;
-        key_lookup_table[GLFW_KEY_KP_MULTIPLY] = Weave::KeyCode::KeyPadMultiply;
-        key_lookup_table[GLFW_KEY_KP_SUBTRACT] = Weave::KeyCode::KeyPadSubtract;
-        key_lookup_table[GLFW_KEY_KP_ADD] = Weave::KeyCode::KeyPadAdd;
-        key_lookup_table[GLFW_KEY_KP_ENTER] = Weave::KeyCode::KeyPadReturn;
-        key_lookup_table[GLFW_KEY_KP_1] = Weave::KeyCode::KeyPad1;
-        key_lookup_table[GLFW_KEY_KP_2] = Weave::KeyCode::KeyPad2;
-        key_lookup_table[GLFW_KEY_KP_3] = Weave::KeyCode::KeyPad3;
-        key_lookup_table[GLFW_KEY_KP_4] = Weave::KeyCode::KeyPad4;
-        key_lookup_table[GLFW_KEY_KP_5] = Weave::KeyCode::KeyPad5;
-        key_lookup_table[GLFW_KEY_KP_6] = Weave::KeyCode::KeyPad6;
-        key_lookup_table[GLFW_KEY_KP_7] = Weave::KeyCode::KeyPad7;
-        key_lookup_table[GLFW_KEY_KP_8] = Weave::KeyCode::KeyPad8;
-        key_lookup_table[GLFW_KEY_KP_9] = Weave::KeyCode::KeyPad9;
-        key_lookup_table[GLFW_KEY_KP_0] = Weave::KeyCode::KeyPad0;
-        key_lookup_table[GLFW_KEY_KP_DECIMAL] = Weave::KeyCode::KeyPadPeriod;
-        key_lookup_table[GLFW_KEY_LEFT_CONTROL] = Weave::KeyCode::LeftControl;
-        key_lookup_table[GLFW_KEY_LEFT_SHIFT] = Weave::KeyCode::LeftShift;
-        key_lookup_table[GLFW_KEY_LEFT_ALT] = Weave::KeyCode::LeftAlt;
-        key_lookup_table[GLFW_KEY_LEFT_SUPER] = Weave::KeyCode::LeftSuper;
-        key_lookup_table[GLFW_KEY_RIGHT_CONTROL] = Weave::KeyCode::RightControl;
-        key_lookup_table[GLFW_KEY_RIGHT_SHIFT] = Weave::KeyCode::RightShift;
-        key_lookup_table[GLFW_KEY_RIGHT_ALT] = Weave::KeyCode::RightAlt;
-        key_lookup_table[GLFW_KEY_RIGHT_SUPER] = Weave::KeyCode::RightSuper;
-        key_lookup_table[GLFW_KEY_MENU] = Weave::KeyCode::Menu;
-    }
-
-    static void init_mouse_button_lookup_table() {
-        mouse_button_lookup_table.fill(Weave::MouseButton::Unknown);
-
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_LEFT] = Weave::MouseButton::Left;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_RIGHT] = Weave::MouseButton::Right;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_MIDDLE] = Weave::MouseButton::Middle;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_4] = Weave::MouseButton::Button4;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_5] = Weave::MouseButton::Button5;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_6] = Weave::MouseButton::Button6;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_7] = Weave::MouseButton::Button7;
-        mouse_button_lookup_table[GLFW_MOUSE_BUTTON_8] = Weave::MouseButton::Button8;
-    }
-
     Window::Window(const WindowSpecification& spec) {
         this->window = nullptr;
         this->spec = spec;
@@ -174,16 +43,6 @@ namespace Weave::GLFW {
         this->window_data.height = this->spec.height;
 
         WEAVE_LOG_CORE_INFO("Creating window '{}' ({}x{})", this->spec.title, this->spec.width, this->spec.height);
-
-        if (!key_lookup_table_initialized) {
-            init_key_lookup_table();
-            key_lookup_table_initialized = true;
-        }
-
-        if (!mouse_button_lookup_table_initialized) {
-            init_mouse_button_lookup_table();
-            mouse_button_lookup_table_initialized = true;
-        }
 
         switch (Renderer::get_renderer_api()) {
             case RendererAPI::API::None:
@@ -258,8 +117,7 @@ namespace Weave::GLFW {
             icons[5].pixels = stbi_load((std::filesystem::path(ASSETS_DIR) / "icons" / "W_512.png").string().c_str(),
                                         &icons[5].width, &icons[5].height, &channels, 4);
 
-            if (icons[0].pixels && icons[1].pixels && icons[2].pixels && icons[3].pixels && icons[4].pixels &&
-                icons[5].pixels) {
+            if (icons[0].pixels && icons[1].pixels && icons[2].pixels && icons[3].pixels && icons[4].pixels && icons[5].pixels) {
                 glfwSetWindowIcon(this->window, 6, icons);
             }
 
@@ -338,7 +196,7 @@ namespace Weave::GLFW {
                 return;
             }
 
-            const Weave::KeyCode keycode = key_lookup_table[key];
+            const Weave::KeyCode keycode = Input::glfw_key_code_to_weave_key_code(key);
 
             if (keycode == Weave::KeyCode::Unknown) {
                 WEAVE_LOG_CORE_WARN_TAG("GLFW", "Unknown keycode {}", key);
@@ -418,7 +276,7 @@ namespace Weave::GLFW {
                 return;
             }
 
-            const Weave::MouseButton mouse_button = mouse_button_lookup_table[button];
+            const Weave::MouseButton mouse_button = Input::glfw_mouse_button_to_weave_mouse_button(button);
 
             if (mouse_button == Weave::MouseButton::Unknown) {
                 WEAVE_LOG_CORE_WARN_TAG("GLFW", "Unknown mouse button {}", button);

@@ -260,6 +260,8 @@ namespace Weave {
 #define WV_KEY_RIGHT_SUPER Weave::KeyCode::RightSuper /* Windows, Command, Meta */
 #define WV_KEY_MENU Weave::KeyCode::Menu
 
+#define WV_KEY_LAST WV_KEY_MENU
+
 #define WV_MOUSE_BUTTON_LEFT Weave::MouseButton::Left
 #define WV_MOUSE_BUTTON_RIGHT Weave::MouseButton::Right
 #define WV_MOUSE_BUTTON_MIDDLE Weave::MouseButton::Middle
@@ -268,5 +270,7 @@ namespace Weave {
 #define WV_MOUSE_BUTTON_6 Weave::MouseButton::Button6
 #define WV_MOUSE_BUTTON_7 Weave::MouseButton::Button7
 #define WV_MOUSE_BUTTON_8 Weave::MouseButton::Button8
+
+#define WV_MOUSE_BUTTON_LAST WV_MOUSE_BUTTON_8
 
 #endif

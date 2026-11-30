@@ -10,6 +10,7 @@ namespace Weave {
         virtual ~Platform() = default;
 
         virtual bool init() = 0;
+        virtual float get_time() = 0;
 
         static std::unique_ptr<Platform> create();
     };

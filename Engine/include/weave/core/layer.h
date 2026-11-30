@@ -3,6 +3,7 @@
 
 #include "weave/PCH.h"
 #include "weave/core/events/event.h"
+#include "weave/core/timestep.h"
 
 namespace Weave {
     class Layer {
@@ -12,7 +13,7 @@ namespace Weave {
 
         virtual void on_attach() { }
         virtual void on_detach() { }
-        virtual void on_update() { }
+        virtual void on_update(const Timestep& delta) { }
         virtual void on_event(Weave::Event& event) { }
         virtual void on_imgui_render() { }
 

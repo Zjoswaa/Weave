@@ -28,6 +28,10 @@ namespace Weave::GLFW {
         return true;
     }
 
+    float Platform::get_time() {
+        return static_cast<float>(glfwGetTime());
+    }
+
     void Platform::shutdown() {
         WEAVE_LOG_CORE_INFO_TAG("GLFW", "Shutting down");
         glfwTerminate();

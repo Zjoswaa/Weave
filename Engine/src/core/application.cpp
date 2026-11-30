@@ -1,10 +1,14 @@
 #include "weave/core/application.h"
 #include "weave/core/events/framebuffer_resize_event.h"
 #include "weave/core/events/window_close_event.h"
+#include "weave/core/input.h"
 #include "weave/core/log.h"
+#include "weave/core/timestep.h"
 #include "weave/renderer/renderer.h"
 
 #include <glad/glad.h>
+
+#include "weave/core/timestep.h"
 
 namespace Weave {
     Application* Application::instance = nullptr;
@@ -42,6 +46,7 @@ namespace Weave {
             this->window->center();
         }
 
+        Input::init(*this->window);
         Renderer::init();
 
         this->imgui_layer = ImGuiLayer::create();
@@ -56,6 +61,7 @@ namespace Weave {
             delete layer;
         }
 
+        Input::shutdown();
         Renderer::shutdown();
     }
 
@@ -65,10 +71,15 @@ namespace Weave {
         this->running = true;
 
         while(this->running) {
+            const float time = this->platform->get_time();
+            Timestep timestep = time - this->last_frame_time;
+            this->last_frame_time = time;
+            // WEAVE_LOG_CORE_TRACE("Delta: {0}s ({1}ms)", timestep.get_seconds(), timestep.get_milliseconds());
+
             this->window->process_events();
 
             for (Layer* layer : this->layer_stack) {
-                layer->on_update();
+                layer->on_update(timestep);
             }
 
             this->imgui_layer->begin();

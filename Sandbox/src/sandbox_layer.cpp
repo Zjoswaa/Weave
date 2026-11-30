@@ -1,5 +1,6 @@
 #include "sandbox_layer.h"
 #include "weave/core/events/framebuffer_resize_event.h"
+#include "weave/core/input.h"
 #include "weave/core/log.h"
 #include "weave/core/version.h"
 #include "weave/renderer/buffer_layout.h"
@@ -91,7 +92,32 @@ void SandboxLayer::on_attach() {
 
 void SandboxLayer::on_detach() { }
 
-void SandboxLayer::on_update() {
+void SandboxLayer::on_update(const Weave::Timestep& delta) {
+    if (Weave::Input::is_key_pressed(WV_KEY_W)) {
+        const glm::vec3& pos = this->camera.get_position();
+        this->camera.set_position({pos.x, pos.y, pos.z - 1 * delta});
+    }
+    if (Weave::Input::is_key_pressed(WV_KEY_A)) {
+        const glm::vec3& pos = this->camera.get_position();
+        this->camera.set_position({pos.x - 1 * delta, pos.y, pos.z});
+    }
+    if (Weave::Input::is_key_pressed(WV_KEY_S)) {
+        const glm::vec3& pos = this->camera.get_position();
+        this->camera.set_position({pos.x, pos.y, pos.z + 1 * delta});
+    }
+    if (Weave::Input::is_key_pressed(WV_KEY_D)) {
+        const glm::vec3& pos = this->camera.get_position();
+        this->camera.set_position({pos.x + 1 * delta, pos.y, pos.z});
+    }
+    if (Weave::Input::is_key_pressed(WV_KEY_SPACE)) {
+        const glm::vec3& pos = this->camera.get_position();
+        this->camera.set_position({pos.x, pos.y + 1 * delta, pos.z});
+    }
+    if (Weave::Input::is_key_pressed(WV_KEY_LEFT_SHIFT) || Weave::Input::is_key_pressed(WV_KEY_RIGHT_SHIFT)) {
+        const glm::vec3& pos = this->camera.get_position();
+        this->camera.set_position({pos.x, pos.y - 1 * delta, pos.z});
+    }
+
     Weave::Renderer::clear(this->clear_color);
 
     Weave::Renderer::begin_scene(this->camera);
@@ -126,12 +152,10 @@ void SandboxLayer::on_imgui_render() {
         ImGui::ShowDemoWindow(&show_demo_window);
     }
 
-    ImGui::SetNextWindowPos(ImVec2{10, 10}, ImGuiCond_FirstUseEver);
     ImGui::Begin("Weave", nullptr, ImGuiWindowFlags_NoResize);
     ImGui::Text("Version: %s", WEAVE_VERSION_FULL);
     ImGui::End();
 
-    ImGui::SetNextWindowPos(ImVec2{10, 76}, ImGuiCond_FirstUseEver);
     ImGui::Begin("Renderer", nullptr, ImGuiWindowFlags_NoResize);
     ImGui::Text("API: %s", Weave::RendererAPI::api_to_string(Weave::RendererAPI::get_api()).c_str());
     ImGui::Text("Version: %s", glGetString(GL_VERSION));
@@ -139,15 +163,7 @@ void SandboxLayer::on_imgui_render() {
     ImGui::Text("Device: %s", glGetString(GL_RENDERER));
     ImGui::End();
 
-    ImGui::SetNextWindowPos(ImVec2{10, 214}, ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2{422, 128}, ImGuiCond_FirstUseEver);
     ImGui::Begin("Camera");
-    static constexpr const char* projection_types[] = {"Perspective", "Orthographic"};
-    int current_projection = static_cast<int>(this->camera.get_projection_type());
-    if (ImGui::Combo("Projection", &current_projection, projection_types, IM_ARRAYSIZE(projection_types))) {
-        this->camera.set_projection_type(static_cast<Weave::Camera::ProjectionType>(current_projection));
-    }
-
     glm::vec3 position = this->camera.get_position();
     if (drag_vec3("Position", position, 0.01f)) {
         this->camera.set_position(position);
@@ -156,6 +172,12 @@ void SandboxLayer::on_imgui_render() {
     glm::vec3 rotation = this->camera.get_rotation();
     if (drag_vec3("Rotation", rotation, 0.1f)) {
         this->camera.set_rotation(rotation);
+    }
+
+    static constexpr const char* projection_types[] = {"Perspective", "Orthographic"};
+    int current_projection = static_cast<int>(this->camera.get_projection_type());
+    if (ImGui::Combo("Projection", &current_projection, projection_types, IM_ARRAYSIZE(projection_types))) {
+        this->camera.set_projection_type(static_cast<Weave::Camera::ProjectionType>(current_projection));
     }
 
     if (this->camera.get_projection_type() == Weave::Camera::ProjectionType::Perspective) {

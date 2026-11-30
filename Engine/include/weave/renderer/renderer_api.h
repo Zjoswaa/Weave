@@ -13,7 +13,7 @@ namespace Weave {
             OpenGL = 1
         };
 
-        static std::string api_to_string(const API api) {
+        static std::string api_to_string(const API& api) {
             switch (api) {
                 case API::None:
                     return "None";

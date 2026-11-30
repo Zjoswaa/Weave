@@ -39,6 +39,7 @@ namespace Weave {
     private:
         bool running = false;
         ApplicationSpecification spec;
+        float last_frame_time = 0.f;
 
         std::unique_ptr<Weave::Platform> platform;
         std::unique_ptr<Weave::Window> window;

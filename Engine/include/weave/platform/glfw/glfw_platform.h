@@ -10,6 +10,7 @@ namespace Weave::GLFW {
         ~Platform() override;
 
         bool init() override;
+        float get_time() override;
 
     private:
         void shutdown();

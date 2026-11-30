@@ -8,9 +8,11 @@
 #include "weave/entry_point.h"
 
 #include "weave/core/application.h"
+#include "weave/core/input.h"
 #include "weave/core/key_codes.h"
 #include "weave/core/layer.h"
 #include "weave/core/log.h"
+#include "weave/core/timestep.h"
 #include "weave/core/version.h"
 #include "weave/core/window.h"
 
