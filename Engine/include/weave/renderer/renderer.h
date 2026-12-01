@@ -20,7 +20,7 @@ namespace Weave {
         static void end_scene();
 
         static void clear(const glm::vec4& color);
-        static void submit(const std::shared_ptr<VertexArray>& vertex_array, const std::shared_ptr<Shader>& shader);
+        static void submit(const std::shared_ptr<VertexArray>& vertex_array, const std::shared_ptr<Shader>& shader, const glm::mat4& transform = glm::mat4(1.f));
 
     private:
         static RendererAPI* renderer_api;

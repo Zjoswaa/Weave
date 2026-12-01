@@ -32,9 +32,10 @@ namespace Weave {
         renderer_api->clear(color);
     }
 
-    void Renderer::submit(const std::shared_ptr<VertexArray> &vertex_array, const std::shared_ptr<Shader>& shader) {
+    void Renderer::submit(const std::shared_ptr<VertexArray> &vertex_array, const std::shared_ptr<Shader>& shader, const glm::mat4& transform) {
         shader->bind();
         shader->set_mat4("uViewProjection", scene_data->view_projection_matrix);
+        shader->set_mat4("uTransform", transform);
 
         vertex_array->bind();
         renderer_api->draw_indexed(vertex_array);

@@ -3,6 +3,8 @@
 #include "weave/core/input.h"
 #include "weave/core/log.h"
 #include "weave/core/version.h"
+#include "weave/core/events/key_press_event.h"
+#include "weave/core/events/mouse_scroll_event.h"
 #include "weave/renderer/buffer_layout.h"
 #include "weave/renderer/renderer.h"
 #include "weave/renderer/renderer_api.h"
@@ -10,12 +12,13 @@
 #include "weave/renderer/vertex_array.h"
 #include "weave/renderer/vertex_buffer.h"
 
-#include <glad/glad.h>
-#include <imgui.h>
-
+#include "glad/glad.h"
+#include "imgui.h"
 #include "imgui_internal.h"
-#include "weave/core/events/key_press_event.h"
-#include "weave/core/events/mouse_scroll_event.h"
+
+#include "glm/glm.hpp"
+#include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtc/quaternion.hpp"
 
 static bool drag_vec3(const char* label, glm::vec3& value, float speed = 0.1f, float label_width = 80.f) {
     static constexpr ImU32 axis_colors[3] = {
@@ -122,7 +125,7 @@ void SandboxLayer::on_update(const Weave::Timestep& delta) {
 
     Weave::Renderer::begin_scene(this->camera);
 
-    Weave::Renderer::submit(this->vertex_array, this->shader);
+    Weave::Renderer::submit(this->vertex_array, this->shader, this->transform);
 
     Weave::Renderer::end_scene();
 }
@@ -190,6 +193,18 @@ void SandboxLayer::on_imgui_render() {
         if (ImGui::SliderFloat("Size", &size, 1.f, 100.f)) {
             this->camera.set_orthographic_size(size);
         }
+    }
+    ImGui::End();
+
+    ImGui::Begin("Translate");
+    if (drag_vec3("Position", this->position, 0.01f)) {
+        this->transform = glm::translate(glm::mat4(1.f), this->position) * glm::mat4_cast(glm::quat(glm::radians(this->rotation))) * glm::scale(glm::mat4(1.f), this->scale);
+    }
+    if (drag_vec3("Rotation", this->rotation, 0.1f)) {
+        this->transform = glm::translate(glm::mat4(1.f), this->position) * glm::mat4_cast(glm::quat(glm::radians(this->rotation))) * glm::scale(glm::mat4(1.f), this->scale);
+    }
+    if (drag_vec3("Scale", this->scale, 0.01f)) {
+        this->transform = glm::translate(glm::mat4(1.f), this->position) * glm::mat4_cast(glm::quat(glm::radians(this->rotation))) * glm::scale(glm::mat4(1.f), this->scale);
     }
     ImGui::End();
 

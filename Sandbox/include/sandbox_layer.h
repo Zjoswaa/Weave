@@ -9,6 +9,8 @@
 #include "weave/renderer/vertex_array.h"
 #include "weave/renderer/vertex_buffer.h"
 
+#include "glm/glm.hpp"
+
 class SandboxLayer : public Weave::Layer {
 public:
     SandboxLayer();
@@ -28,6 +30,12 @@ private:
 
     Weave::Camera camera;
     glm::vec4 clear_color {0.21568627450980393f, 0.2823529411764706f, 0.39215686274509803f, 1.f};
+
+    glm::vec3 position { 0.f };
+    glm::vec3 rotation { 0.f };
+    glm::vec3 scale { 1.f };
+
+    glm::mat4 transform{ 1.f };
 };
 
 #endif

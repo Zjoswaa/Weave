@@ -85,8 +85,8 @@ namespace Weave {
 
         struct OrthographicData {
             float size = 5.f;
-            float near_clip = -1.f;
-            float far_clip = 1.f;
+            float near_clip = -10.f;
+            float far_clip = 10.f;
         };
         OrthographicData orthographic_data;
     };
