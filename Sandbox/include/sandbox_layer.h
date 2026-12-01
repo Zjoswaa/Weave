@@ -29,7 +29,7 @@ private:
     std::shared_ptr<Weave::Shader> shader;
 
     Weave::Camera camera;
-    glm::vec4 clear_color {0.21568627450980393f, 0.2823529411764706f, 0.39215686274509803f, 1.f};
+    glm::vec4 clear_color {0.14901960784313725f, 0.20392156862745098f, 0.2901960784313726f, 1.f};
 
     glm::vec3 position { 0.f };
     glm::vec3 rotation { 0.f };
