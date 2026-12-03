@@ -2,29 +2,44 @@
 #include "weave/core/layer_stack.h"
 
 namespace Weave {
-    void LayerStack::push(Weave::Layer* layer) {
-        this->layers.emplace(this->layers.begin() + insert_index, layer);
-        insert_index++;
+    Layer* LayerStack::push(std::unique_ptr<Layer> layer) {
+        Layer* raw = layer.get();
+        layers.insert(layers.begin() + insert_index, std::move(layer));
+        ++insert_index;
+        return raw;
     }
 
-    void LayerStack::push_overlay(Weave::Layer* layer) {
-        this->layers.emplace_back(layer);
+    Layer* LayerStack::push_overlay(std::unique_ptr<Layer> layer) {
+        Layer* raw = layer.get();
+        layers.push_back(std::move(layer));
+        return raw;
     }
 
-    void LayerStack::pop(Weave::Layer* layer) {
-        auto it = std::find(this->layers.begin(), this->layers.begin() + this->insert_index, layer);
+    std::unique_ptr<Layer> LayerStack::pop(Layer* layer) {
+        const auto end = layers.begin() + insert_index;
+        const auto it = std::find_if(layers.begin(), end,
+            [layer](const auto& p) { return p.get() == layer; });
 
-        if (it != this->layers.begin() + this->insert_index) {
-            this->layers.erase(it);
-            this->insert_index--;
-        }
+        if (it == end) return nullptr;
+
+        std::unique_ptr<Layer> owned = std::move(*it);
+        layers.erase(it);
+        --insert_index;
+        return owned;
     }
 
-    void LayerStack::pop_overlay(Weave::Layer* layer) {
-        auto it = std::find(this->layers.begin() + this->insert_index, this->layers.end(), layer);
+    std::unique_ptr<Layer> LayerStack::pop_overlay(Layer* layer) {
+        const auto it = std::find_if(layers.begin() + insert_index, layers.end(),
+            [layer](const auto& p) { return p.get() == layer; });
 
-        if (it != this->layers.end()) {
-            this->layers.erase(it);
-        }
+        if (it == layers.end()) return nullptr;
+
+        std::unique_ptr<Layer> owned = std::move(*it);
+        layers.erase(it);
+        return owned;
+    }
+
+    void LayerStack::clear() {
+        this->layers.clear();
     }
 }

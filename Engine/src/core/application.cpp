@@ -49,17 +49,19 @@ namespace Weave {
         Input::init(*this->window);
         Renderer::init();
 
-        this->imgui_layer = ImGuiLayer::create();
-        this->push_overlay(this->imgui_layer);
+        std::unique_ptr<ImGuiLayer> imgui = ImGuiLayer::create();
+        this->imgui_layer = imgui.get();
+        this->push_overlay(std::move(imgui));
     }
 
     Application::~Application() {
         WEAVE_LOG_CORE_INFO_TAG("Application", "Application::~Application()");
 
-        for (Layer* layer : layer_stack) {
+        for (const auto& layer : layer_stack) {
             layer->on_detach();
-            delete layer;
         }
+        layer_stack.clear();
+        this->imgui_layer = nullptr;
 
         Input::shutdown();
         Renderer::shutdown();
@@ -78,12 +80,12 @@ namespace Weave {
 
             this->window->process_events();
 
-            for (Layer* layer : this->layer_stack) {
+            for (const auto& layer : this->layer_stack) {
                 layer->on_update(timestep);
             }
 
             this->imgui_layer->begin();
-            for (Layer* layer : this->layer_stack) {
+            for (const auto&  layer : this->layer_stack) {
                 layer->on_imgui_render();
             }
             this->imgui_layer->end();
@@ -116,23 +118,23 @@ namespace Weave {
         }
     }
 
-    void Application::push_layer(Layer* layer) {
-        this->layer_stack.push(layer);
+    Layer* Application::push_layer(std::unique_ptr<Layer> layer) {
         layer->on_attach();
+        return this->layer_stack.push(std::move(layer));
     }
 
-    void Application::push_overlay(Layer* layer) {
-        this->layer_stack.push_overlay(layer);
+    Layer* Application::push_overlay(std::unique_ptr<Layer> layer) {
         layer->on_attach();
+        return this->layer_stack.push_overlay(std::move(layer));
     }
 
-    void Application::pop_layer(Layer* layer) {
-        this->layer_stack.pop(layer);
+    std::unique_ptr<Layer> Application::pop_layer(Layer* layer) {
         layer->on_detach();
+        return this->layer_stack.pop(layer);
     }
 
-    void Application::pop_overlay(Layer* layer) {
-        this->layer_stack.pop_overlay(layer);
+    std::unique_ptr<Layer> Application::pop_overlay(Layer* layer) {
         layer->on_detach();
+        return this->layer_stack.pop_overlay(layer);
     }
 }

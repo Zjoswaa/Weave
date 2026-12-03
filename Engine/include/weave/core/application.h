@@ -28,10 +28,10 @@ namespace Weave {
         virtual void run();
         virtual void on_event(Weave::Event& event);
 
-        void push_layer(Layer* layer);
-        void push_overlay(Layer* layer);
-        void pop_layer(Layer* layer);
-        void pop_overlay(Layer* layer);
+        Layer* push_layer(std::unique_ptr<Layer> layer);
+        Layer* push_overlay(std::unique_ptr<Layer> layer);
+        std::unique_ptr<Layer> pop_layer(Layer* layer);
+        std::unique_ptr<Layer> pop_overlay(Layer* layer);
 
         inline Window& get_window() const { return *this->window; }
         static inline Application& get() { return *instance; }

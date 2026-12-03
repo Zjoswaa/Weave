@@ -10,18 +10,23 @@ namespace Weave {
         LayerStack() = default;
         ~LayerStack() = default;
 
-        void push(Weave::Layer* layer);
-        void push_overlay(Weave::Layer* layer);
-        void pop(Weave::Layer* layer);
-        void pop_overlay(Weave::Layer* layer);
+        LayerStack(const LayerStack&) = delete;
+        LayerStack& operator=(const LayerStack&) = delete;
 
-        std::vector<Layer*>::iterator begin() { return layers.begin(); }
-        std::vector<Layer*>::iterator end() { return layers.end(); }
+        Layer* push(std::unique_ptr<Layer> layer);
+        Layer* push_overlay(std::unique_ptr<Layer> layer);
+        std::unique_ptr<Layer> pop(Layer* layer);
+        std::unique_ptr<Layer> pop_overlay(Layer* layer);
+
+        void clear();
+
+        std::vector<std::unique_ptr<Layer>>::iterator begin() { return layers.begin(); }
+        std::vector<std::unique_ptr<Layer>>::iterator end() { return layers.end(); }
         // std::vector<Layer*>::reverse_iterator rbegin() { return layers.rbegin(); }
         // std::vector<Layer*>::reverse_iterator rend() { return layers.rend(); }
 
     private:
-        std::vector<Weave::Layer*> layers;
+        std::vector<std::unique_ptr<Layer>> layers;
         uint32_t insert_index = 0;
     };
 }

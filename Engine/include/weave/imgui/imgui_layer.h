@@ -15,7 +15,7 @@ namespace Weave {
         void set_custom_dark_theme();
         void set_custom_style();
 
-        static ImGuiLayer* create();
+        static std::unique_ptr<ImGuiLayer> create();
     };
 }
 

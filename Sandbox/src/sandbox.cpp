@@ -7,7 +7,7 @@ public:
     Sandbox(const Weave::ApplicationSpecification& spec) : Application(spec) {
         WEAVE_LOG_INFO_TAG("Sandbox", "Sandbox()::Sandbox()");
 
-        push_layer(new SandboxLayer());
+        push_layer(std::make_unique<SandboxLayer>());
         // WEAVE_LOG_TRACE("Trace");
         // WEAVE_LOG_DEBUG("Debug");
         // WEAVE_LOG_INFO("Info");

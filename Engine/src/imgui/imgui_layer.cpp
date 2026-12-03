@@ -8,11 +8,11 @@
 #include "imgui.h"
 
 namespace Weave {
-    ImGuiLayer* ImGuiLayer::create() {
+    std::unique_ptr<ImGuiLayer> ImGuiLayer::create() {
         switch (Renderer::get_renderer_api()) {
 #ifdef WEAVE_HAS_OPENGL
             case RendererAPI::API::OpenGL:
-                return new Weave::OpenGL::ImGuiLayer();
+                return std::make_unique<Weave::OpenGL::ImGuiLayer>();
 #endif
             case RendererAPI::API::None:
                 WEAVE_LOG_CORE_CRITICAL_TAG("Renderer", "RendererAPI::None selected when creating imgui layer");
