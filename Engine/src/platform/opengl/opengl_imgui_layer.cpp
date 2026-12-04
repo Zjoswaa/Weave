@@ -2,6 +2,8 @@
 
 #include "weave/PCH.h"
 #include "weave/core/application.h"
+#include "weave/core/events/key_press_event.h"
+#include "weave/core/events/mouse_scroll_event.h"
 #include "weave/platform/opengl/opengl_imgui_layer.h"
 
 #include <imgui.h>
@@ -43,6 +45,25 @@ namespace Weave::OpenGL {
         ImGui_ImplGlfw_Shutdown();
 #endif
         ImGui::DestroyContext();
+    }
+
+    void ImGuiLayer::on_event(Weave::Event &event) {
+        Weave::EventDispatcher dispatcher(event);
+        dispatcher.dispatch<Weave::MouseScrollEvent>([](const Weave::MouseScrollEvent &e) {
+            ImGuiIO& io = ImGui::GetIO();
+            if (io.WantCaptureMouse) {
+                return true;
+            }
+            return false;
+        });
+
+        // dispatcher.dispatch<Weave::KeyPressEvent>([](const Weave::KeyPressEvent &e) {
+        //     ImGuiIO& io = ImGui::GetIO();
+        //     if (io.WantCaptureKeyboard) {
+        //         return true;
+        //     }
+        //     return false;
+        // });
     }
 
     void ImGuiLayer::begin() {

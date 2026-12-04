@@ -129,12 +129,18 @@ namespace Weave {
     }
 
     std::unique_ptr<Layer> Application::pop_layer(Layer* layer) {
-        layer->on_detach();
-        return this->layer_stack.pop(layer);
+        if (auto owned = this->layer_stack.pop(layer)) {
+            owned->on_detach();
+            return owned;
+        }
+        return nullptr;
     }
 
     std::unique_ptr<Layer> Application::pop_overlay(Layer* layer) {
-        layer->on_detach();
-        return this->layer_stack.pop_overlay(layer);
+        if (auto owned = this->layer_stack.pop(layer)) {
+            owned->on_detach();
+            return owned;
+        }
+        return nullptr;
     }
 }

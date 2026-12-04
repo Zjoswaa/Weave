@@ -12,6 +12,7 @@ namespace Weave::OpenGL {
 
         void on_attach() override;
         void on_detach() override;
+        void on_event(Weave::Event &event) override;
 
         void begin() override;
         void end() override;

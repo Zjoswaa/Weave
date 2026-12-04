@@ -6,6 +6,7 @@
 #include "weave/platform/opengl/opengl_imgui_layer.h"
 
 #include "imgui.h"
+#include "weave/core/events/framebuffer_resize_event.h"
 
 namespace Weave {
     std::unique_ptr<ImGuiLayer> ImGuiLayer::create() {
@@ -109,5 +110,6 @@ namespace Weave {
         style.DockingSeparatorSize              = 1;
         style.DockingNodeHasCloseButton         = false;
         style.WindowMenuButtonPosition          = ImGuiDir_None;
+        style.SeparatorSize                     = 2.f;
     }
 }

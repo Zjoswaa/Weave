@@ -63,17 +63,29 @@ SandboxLayer::SandboxLayer() : Weave::Layer("SandboxLayer") { }
 void SandboxLayer::on_attach() {
     this->vertex_array.reset(Weave::VertexArray::create());
 
-    float vertices[7 * 3] = {
-        -0.5f, -0.5f, -1.0f, 0.8f, 0.2f, 0.2f, 1.f,
-         0.5f, -0.5f, -1.0f, 0.2f, 0.8f, 0.2f, 1.f,
-         0.0f,  0.5f, -1.0f, 0.2f, 0.2f, 0.8f, 1.f
+    // aPos & aColor
+    // float vertices[7 * 3] = {
+    //     -0.5f, -0.5f, 0.0f, 0.8f, 0.2f, 0.2f, 1.f,
+    //      0.5f, -0.5f, 0.0f, 0.2f, 0.8f, 0.2f, 1.f,
+    //      0.0f,  0.5f, 0.0f, 0.2f, 0.2f, 0.8f, 1.f
+    // };
+    // aPos and aUV
+    float vertices[5 * 4] = {
+        -0.5f, -0.5f, 0.f, 0.f, 0.f,
+         0.5f, -0.5f, 0.f, 1.f, 0.f,
+         0.5f,  0.5f, 0.f, 1.f, 1.f,
+        -0.5f,  0.5f, 0.f, 0.f, 1.f
     };
     this->vertex_buffer.reset(Weave::VertexBuffer::create(vertices, sizeof(vertices)));
 
     {
+        // Weave::BufferLayout layout = {
+        //     { Weave::ShaderDataType::Float3, "aPos" },
+        //     { Weave::ShaderDataType::Float4, "aColor" },
+        // };
         Weave::BufferLayout layout = {
             { Weave::ShaderDataType::Float3, "aPos" },
-            { Weave::ShaderDataType::Float4, "aColor" }
+            { Weave::ShaderDataType::Float2, "aUV" }
         };
 
         this->vertex_buffer->set_layout(layout);
@@ -81,16 +93,20 @@ void SandboxLayer::on_attach() {
 
     this->vertex_array->add_vertex_buffer(this->vertex_buffer);
 
-    uint32_t indices[3] {
-        0, 1, 2
+    uint32_t indices[6] {
+        0, 1, 2, 2, 3, 0
     };
-    this->index_buffer.reset(Weave::IndexBuffer::create(indices, 3));
+    this->index_buffer.reset(Weave::IndexBuffer::create(indices, 6));
 
     this->vertex_array->set_index_buffer(this->index_buffer);
 
-    this->shader.reset(Weave::Shader::create((std::filesystem::path(ASSETS_DIR) / "shaders" / "vertex_shader.glsl"), (std::filesystem::path(ASSETS_DIR) / "shaders" / "fragment_shader.glsl")));
+    this->shader.reset(Weave::Shader::create(std::filesystem::path(ASSETS_DIR) / "shaders" / "texture_shader_vs.glsl", std::filesystem::path(ASSETS_DIR) / "shaders" / "texture_shader_fs.glsl"));
 
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    this->texture.reset(Weave::Texture2D::create(std::filesystem::path(ASSETS_DIR) / "textures" / "nervous_gulp.jpg"));
+    this->shader->bind();
+    this->shader->set_int("uTexture", 0);
+
+    this->camera.set_position({0.f, 0.f, 1.f});
 }
 
 void SandboxLayer::on_detach() { }
@@ -125,6 +141,7 @@ void SandboxLayer::on_update(const Weave::Timestep& delta) {
 
     Weave::Renderer::begin_scene(this->camera);
 
+    this->texture->bind();
     Weave::Renderer::submit(this->vertex_array, this->shader, this->transform);
 
     Weave::Renderer::end_scene();
@@ -208,7 +225,11 @@ void SandboxLayer::on_imgui_render() {
     }
     ImGui::End();
 
-    ImGui::Begin("Settings");
+    ImGui::Begin("Rendering settings");
     ImGui::ColorPicker3("Clear color", (float*)&this->clear_color, ImGuiColorEditFlags_PickerHueWheel);
+    ImGui::Separator();
+    if (ImGui::Checkbox("Draw wireframe", &this->draw_wireframe)) {
+        glPolygonMode(GL_FRONT_AND_BACK, this->draw_wireframe ? GL_LINE : GL_FILL);
+    }
     ImGui::End();
 }

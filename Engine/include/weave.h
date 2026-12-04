@@ -30,5 +30,6 @@
 #include "weave/core/events/window_resize_event.h"
 
 #include "weave/renderer/renderer.h"
+#include "weave/renderer/texture.h"
 
 #endif

@@ -9,7 +9,6 @@ namespace Weave {
         this->recalculate_view();
     }
 
-
     void Camera::set_viewport_size(uint32_t width, uint32_t height) {
         if (width == 0 || height == 0) {
             return;

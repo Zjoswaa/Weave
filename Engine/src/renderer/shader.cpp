@@ -5,7 +5,7 @@
 #include "weave/platform/opengl/opengl_shader.h"
 
 namespace Weave {
-    Shader *Shader::create(const std::filesystem::path &vertex_shader_path, const std::filesystem::path &fragment_shader_path) {
+    Shader* Shader::create(const std::filesystem::path &vertex_shader_path, const std::filesystem::path &fragment_shader_path) {
         switch (Renderer::get_renderer_api()) {
 #ifdef WEAVE_HAS_OPENGL
             case RendererAPI::API::OpenGL:

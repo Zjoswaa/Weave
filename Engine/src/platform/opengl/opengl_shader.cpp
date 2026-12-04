@@ -149,6 +149,11 @@ namespace Weave::OpenGL {
     	const GLint location = glGetUniformLocation(this->id, name.c_str());
     	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
     }
+
+	void Shader::set_int(const std::string &name, const int32_t &value) {
+    	const GLint location = glGetUniformLocation(this->id, name.c_str());
+    	glUniform1i(location, value);
+	}
 }
 
 #endif // WEAVE_HAS_OPENGL
