@@ -42,7 +42,7 @@ namespace Weave::OpenGL {
 
         int width, height, channels;
         stbi_set_flip_vertically_on_load(1);
-        stbi_uc* data = stbi_load(path.c_str(), &width, &height, &channels, 0);
+        stbi_uc* data = stbi_load(path.generic_string().c_str(), &width, &height, &channels, 0);
         if (data == nullptr) {
             WEAVE_LOG_CORE_ERROR_TAG("Texture", "Failed to load texture file '{}' (failed to load texture data)", path.generic_string());
             return;
