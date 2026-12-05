@@ -18,6 +18,9 @@ namespace Weave::OpenGL {
             return;
         }
 
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
         WEAVE_LOG_CORE_INFO("OpenGL Info:");
         WEAVE_LOG_CORE_INFO("  Version: {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
         WEAVE_LOG_CORE_INFO("  Vendor:  {}", reinterpret_cast<const char*>(glGetString(GL_VENDOR)));

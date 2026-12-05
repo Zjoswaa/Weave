@@ -28,7 +28,9 @@ private:
     std::shared_ptr<Weave::VertexBuffer> vertex_buffer;
     std::shared_ptr<Weave::IndexBuffer> index_buffer;
     std::shared_ptr<Weave::Shader> shader;
+
     std::shared_ptr<Weave::Texture> texture;
+    std::shared_ptr<Weave::Texture> alpha_texture;
 
     Weave::Camera camera;
     glm::vec4 clear_color {0.14901960784313725f, 0.20392156862745098f, 0.2901960784313726f, 1.f};

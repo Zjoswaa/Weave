@@ -102,7 +102,9 @@ void SandboxLayer::on_attach() {
 
     this->shader.reset(Weave::Shader::create(std::filesystem::path(ASSETS_DIR) / "shaders" / "texture_shader_vs.glsl", std::filesystem::path(ASSETS_DIR) / "shaders" / "texture_shader_fs.glsl"));
 
-    this->texture.reset(Weave::Texture2D::create(std::filesystem::path(ASSETS_DIR) / "textures" / "nervous_gulp.jpg"));
+    this->texture.reset(Weave::Texture2D::create(std::filesystem::path(ASSETS_DIR) / "textures" / "missing_texture.png", { .magnification_filtering_behaviour = Weave::TextureFilteringBehaviour::Nearest }));
+    this->alpha_texture.reset(Weave::Texture2D::create(std::filesystem::path(ASSETS_DIR) / "textures" / "awesome_face.png"));
+
     this->shader->bind();
     this->shader->set_int("uTexture", 0);
 
@@ -142,6 +144,9 @@ void SandboxLayer::on_update(const Weave::Timestep& delta) {
     Weave::Renderer::begin_scene(this->camera);
 
     this->texture->bind();
+    Weave::Renderer::submit(this->vertex_array, this->shader, this->transform);
+
+    this->alpha_texture->bind();
     Weave::Renderer::submit(this->vertex_array, this->shader, this->transform);
 
     Weave::Renderer::end_scene();

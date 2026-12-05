@@ -10,7 +10,7 @@
 namespace Weave::OpenGL {
     class Texture2D : public Weave::Texture2D {
     public:
-        Texture2D(const std::filesystem::path &path);
+        Texture2D(const std::filesystem::path &path, const TextureSpecification& spec);
         ~Texture2D() override;
 
         [[nodiscard]] uint32_t get_width() const override;
